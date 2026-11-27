@@ -1,0 +1,6 @@
+# Extra tickers to score beyond the S&P 500 and the built-in ETF list.
+# One per line. Use Yahoo Finance symbols (BRK-B, not BRK.B).
+SOFI
+HOOD
+COIN
+RKLB
