@@ -114,6 +114,10 @@ summary{cursor:pointer;font-weight:700;min-height:32px;font-size:17px}
 details p,details li{max-width:72ch}
 .warn{border:2px solid var(--ink);padding:14px 16px;font-size:15px;margin-top:20px}
 footer{font-size:13px;color:var(--grey);border-top:1px solid var(--rule)}
+.foot{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.li{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;background:var(--ink);color:var(--bg);font-size:15px;font-weight:700;text-decoration:none;border:2px solid var(--ink)}
+.li:hover{background:var(--red);border-color:var(--red)}
+.li:focus-visible{outline:3px solid var(--red);outline-offset:2px}
 .hide{display:none}
 .fig.hist{min-height:260px}
 .fig.cg{min-height:300px}
@@ -135,7 +139,7 @@ footer{font-size:13px;color:var(--grey);border-top:1px solid var(--rule)}
 .nav a:hover{background:var(--soft)}
 .nav a[aria-current=page]{background:var(--ink);color:var(--bg)}
 .nav a:focus-visible{outline:3px solid var(--red);outline-offset:-3px}
-@media(max-width:600px){.nav a{padding:0 11px;font-size:14px}}
+@media(max-width:600px){.nav a{padding:0 9px;font-size:14px}}
 .pbar{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;padding:12px 0;font-size:14px}
 .pbar b{font-weight:700}
 .link{all:unset;cursor:pointer;font-weight:700;color:var(--red);text-decoration:underline;text-underline-offset:3px;min-height:32px;display:inline-flex;align-items:center}
@@ -148,6 +152,42 @@ footer{font-size:13px;color:var(--grey);border-top:1px solid var(--rule)}
 .cta button{background:var(--bg);color:var(--ink)}
 .cta button:hover{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .steps{max-width:72ch;padding-left:20px}
+.term{all:unset;cursor:help;border-bottom:1px dotted currentColor;text-decoration:none}
+.term:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+#gpop{position:absolute;z-index:50;max-width:min(320px,calc(100vw - 32px));background:var(--ink);color:var(--bg);padding:10px 12px;font-size:14px;line-height:1.45;box-shadow:0 4px 14px rgba(0,0,0,.18)}
+#gpop b{display:block;margin-bottom:2px}
+.gl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 40px;margin-top:8px}
+.gl div{border-top:1px solid var(--rule);padding:8px 0;font-size:15px}
+.gl b{display:block}
+.trt td small{display:block;color:var(--grey);font-size:12px}
+@media(max-width:700px){.gl{grid-template-columns:minmax(0,1fr)}}
+.why{list-style:none;padding:0;margin:8px 0 12px}
+.why li{border-top:1px solid var(--rule);padding:8px 0;font-size:15px}
+.why li small{display:block;color:var(--grey);font-size:13px}
+.alt td a{font-weight:800}
+.alt td.act a{font-weight:600;font-size:14px;color:var(--red)}
+.pfgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,3vw,48px);margin-top:16px;align-items:start}
+.pft input{font-size:16px;min-height:44px;padding:8px 10px;border-width:1px;flex:none;width:100%}
+.pft td{padding:4px 4px}
+.pft .x{all:unset;cursor:pointer;color:var(--grey);font-size:18px;padding:8px;min-width:28px;text-align:center}
+.pft .x:hover{color:var(--red)}
+.btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.btn2{background:var(--bg);color:var(--ink);min-height:44px;font-size:15px}
+.btn2:hover{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.warns{list-style:none;padding:0;margin:12px 0 0}
+.warns li{border-top:1px solid var(--rule);padding:10px 0 10px 28px;position:relative;font-size:15px}
+.warns li::before{position:absolute;left:0;top:9px;font-weight:800;font-size:17px}
+.warns li.w::before{content:"!";color:var(--red);left:6px}
+.warns li.g::before{content:"✓";color:var(--green)}
+.expo{display:grid;gap:8px;margin-top:12px}
+.er{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr) 3.5em;gap:10px;align-items:center;font-size:14px}
+.er .bar::after{display:none}
+.er .v{text-align:right;font-weight:700}
+.bio{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,3vw,48px);border-top:2px solid var(--ink);padding-top:16px;margin-bottom:8px}
+.bio .links{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.bio .links a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:2px solid var(--ink);font-weight:700;text-decoration:none}
+.bio .links a:hover{background:var(--ink);color:var(--bg)}
+@media(max-width:760px){.pfgrid,.bio{grid-template-columns:minmax(0,1fr)}.er{grid-template-columns:minmax(0,9em) minmax(0,1fr) 3.2em}}
 .steps li{margin:8px 0}
 </style>
 </head>
@@ -158,8 +198,9 @@ footer{font-size:13px;color:var(--grey);border-top:1px solid var(--rule)}
 <nav class="nav" aria-label="Pages">
 <a href="#" data-v="score" id="navScore">Score</a>
 <a href="#compare" data-v="compare" id="navCmp">Compare</a>
+<a href="#portfolio" data-v="portfolio">Portfolio</a>
 <a href="#market" data-v="market">Market</a>
-<a href="#about" data-v="about">How it works</a>
+<a href="#about" data-v="about">About</a>
 </nav>
 <div class="pbar"><span id="ptxt"></span><button type="button" class="link" id="pbtn" aria-expanded="false" aria-controls="panel">Change</button></div>
 <div class="panel" id="panel" hidden>
@@ -213,10 +254,19 @@ footer{font-size:13px;color:var(--grey);border-top:1px solid var(--rule)}
 </section>
 
 <section class="band sec">
+<div class="wrap">
+<h2 id="alth">Similar options</h2>
+<p class="note" id="altn"></p>
+<div class="scroll"><table class="alt" id="alts"></table></div>
+</div>
+</section>
+
+<section class="band sec">
 <div class="wrap two">
 <div>
 <h2 id="hh">Score over time</h2>
 <p class="sum" id="hc"></p>
+<ul class="why" id="why"></ul>
 <p class="note">Black: the full score, recorded each weekday. Grey dashes: trend, returns and risk rebuilt for past months (fundamentals and macro aren't available for past dates).</p>
 </div>
 <div>
@@ -269,6 +319,44 @@ footer{font-size:13px;color:var(--grey);border-top:1px solid var(--rule)}
 </section>
 </div>
 
+<!-- ============ PORTFOLIO ============ -->
+<div class="view" data-view="portfolio" hidden>
+<section class="band" style="padding-top:20px">
+<div class="wrap">
+<h1 id="pfh">Score your portfolio</h1>
+<p class="lead">Enter what you own and how much. You'll get one blended score for your horizon and goal, plus what to watch.</p>
+<div class="pfgrid">
+<div>
+<div class="scroll"><table class="pft"><thead><tr><th>Ticker</th><th class="r">Amount ($)</th><th></th></tr></thead><tbody id="pfrows"></tbody></table></div>
+<div class="btns"><button type="button" class="btn2" id="pfadd">Add a holding</button><button type="button" class="btn2" id="pfex">Use example</button><button type="button" class="btn2" id="pfclr">Clear all</button></div>
+<p class="note" id="pfnote">Saved in this browser only. Nothing is sent anywhere.</p>
+</div>
+<div class="score" id="pfres">
+<div class="tick"><b>Your portfolio</b><span id="pfn"></span></div>
+<div class="num big" id="pfsc">–<small>/100</small></div>
+<div class="rate" id="pfrt"></div>
+<p class="sum" id="pfsum"></p>
+<ul class="warns" id="pfw"></ul>
+</div>
+</div>
+</div>
+</section>
+<section class="band sec">
+<div class="wrap two">
+<div>
+<h2>Holding by holding</h2>
+<p class="note">Weakest scores for you first. "Better option" suggests a higher scorer in the same group.</p>
+<div class="scroll"><table id="pfh2"></table></div>
+</div>
+<div>
+<h2>Where your money is</h2>
+<p class="note">By sector for stocks and by type for ETFs. ETFs aren't broken into their holdings, so a fund like QQQ adds to tech exposure that isn't shown here.</p>
+<div class="expo" id="pfx"></div>
+</div>
+</div>
+</section>
+</div>
+
 <!-- ============ MARKET ============ -->
 <div class="view" data-view="market" hidden>
 <section class="band" style="padding-top:20px">
@@ -295,7 +383,7 @@ footer{font-size:13px;color:var(--grey);border-top:1px solid var(--rule)}
 <section class="band" style="padding-top:20px">
 <div class="wrap">
 <h1>How the score works</h1>
-<p class="lead">Each ticker is compared with every other stock and ETF covered (the S&amp;P 500 plus about 50 popular ETFs). Most inputs are percentile ranks, so 50 is the middle of the pack and 90 beats 90% of peers.</p>
+<p class="lead">Each ticker is compared with every other stock and ETF covered (about 1,500 US stocks from the S&amp;P 500, S&amp;P MidCap 400, S&amp;P SmallCap 600 and Nasdaq-100, plus about 50 popular ETFs). Most inputs are percentile ranks, so 50 is the middle of the pack and 90 beats 90% of peers.</p>
 <ul class="steps">
 <li><b>Trend &amp; momentum:</b> the 12-month return (skipping the latest month), distance from the 200-day average, and whether the 50-day average is above the 200-day.</li>
 <li><b>Long-term returns:</b> the 5-year annual return, the 3-year Sharpe ratio, and how often 12-month returns were positive.</li>
@@ -309,6 +397,15 @@ footer{font-size:13px;color:var(--grey);border-top:1px solid var(--rule)}
 </div>
 </section>
 <section class="band sec">
+<div class="wrap">
+<h2 id="trh">Live track record</h2>
+<p class="note" id="trn">On the first update of each month, every ticker's standard score (1–5 years, balanced) is saved. The table shows how each rating group actually performed afterward. These are real results recorded as they happen, not a backtest.</p>
+<div class="seg" id="trseg" role="group" aria-label="Measured over" style="margin-top:12px"><button type="button" data-h="since" aria-pressed="true">Since snapshot</button><button type="button" data-h="1m" aria-pressed="false">1 month</button><button type="button" data-h="3m" aria-pressed="false">3 months</button><button type="button" data-h="6m" aria-pressed="false">6 months</button></div>
+<div class="scroll" style="margin-top:12px"><table class="trt" id="trt"></table></div>
+</div>
+</section>
+
+<section class="band sec">
 <div class="wrap two">
 <div>
 <h2 id="bth">Does the score mean anything?</h2>
@@ -319,17 +416,53 @@ footer{font-size:13px;color:var(--grey);border-top:1px solid var(--rule)}
 </section>
 <section class="band sec">
 <div class="wrap">
+<details style="margin-bottom:20px"><summary>Glossary: what the terms mean</summary><div class="gl" id="gls"></div></details>
 <div class="warn" style="margin-top:0"><b>Not investment advice.</b> TickerScope is a student project that summarizes historical data with a fixed formula. Past returns don't predict future ones, the data can be late or wrong, and a high score is not a recommendation to buy.</div>
 </div>
 </section>
 </div>
 </main>
+<div id="gpop" role="tooltip" hidden></div>
 
-<footer class="band"><div class="wrap">TickerScope · built by Jack · Not investment advice · <span id="cnt"></span></div></footer>
+<footer class="band"><div class="wrap foot"><span>TickerScope · Not investment advice · <span id="cnt"></span></span><a class="li" href="https://www.linkedin.com/in/jack-downs8/" target="_blank" rel="noopener">Connect on LinkedIn →</a></div></footer>
 
 <script>
 {
 const $=id=>document.getElementById(id);
+const GLOSS={
+ "Trend & momentum":"Whether the price has been rising lately: the last 12 months' return and where the price sits versus its 200-day average.",
+ "Long-term returns":"How well it has paid off over years: its yearly return over 5 years, return per unit of risk (Sharpe), and how often 12-month returns were positive.",
+ "Risk":"How bumpy the ride has been: typical yearly swings, the worst drop, and the worst 12 months. Calmer scores higher.",
+ "Fundamentals":"For stocks: how cheap the shares are and how healthy and growing the business is, compared with its own sector. For ETFs: cost and size.",
+ "Macro fit":"How well it suits today's economy: interest rates, inflation, jobs and market mood. Explained on the Market tab.",
+ "Dividend income":"How much it pays out in dividends compared with other holdings. Counts only for the Income and Preserve capital goals.",
+ "Score for you":"The overall 0–100 score using the weights for your horizon and goal. 65+ is Favorable, under 45 is Unfavorable.",
+ "1-year return":"Total return over the last 12 months, including dividends.",
+ "3 years, per year":"Average yearly return over 3 years, compounded (CAGR).","5 years, per year":"Average yearly return over 5 years, compounded (CAGR).","10 years, per year":"Average yearly return over 10 years, compounded (CAGR).",
+ "Volatility, per year":"How much the price typically swings in a year. 20% means a normal year can land about 20% above or below its average.",
+ "Worst drop, 5 years":"The biggest fall from a high point to the next low over the last 5 years (max drawdown).",
+ "Worst 12 months":"The worst return over any 12-month stretch in the last 10 years.",
+ "Below 52-week high":"How far the price is under its highest point of the past year.",
+ "Sharpe ratio, 3 years":"Return earned per unit of risk, above what cash paid. Above 1 is strong; below 0 means cash did better.",
+ "Beta vs. S&P 500":"How much it moves with the market. 1 means the same as the S&P 500, 1.5 means 50% bigger moves, 0.5 means half.",
+ "Forward P/E":"Share price divided by expected earnings per share over the next year. Lower means you pay less for each $1 of profit.",
+ "Price-to-book":"Share price compared with the company's net assets (assets minus debts) per share.",
+ "Profit margin":"Cents of profit kept from each $1 of sales.",
+ "Return on equity":"Profit earned on the money shareholders have invested in the business. Higher means it uses capital well.",
+ "Revenue growth":"How much sales grew versus a year earlier.","Earnings growth":"How much profit grew versus a year earlier.",
+ "Debt-to-equity":"Debt compared with shareholders' equity. 1.0x means $1 of debt per $1 of equity; higher means more borrowed money.",
+ "Estimate revisions, 90 days":"How much Wall Street analysts raised or cut their earnings forecasts over the last 90 days. Rising estimates have historically been a good sign.",
+ "Dividend yield":"Yearly dividends as a percent of the share price.","Market cap":"Total value of all the company's shares.",
+ "Expense ratio":"The fund's yearly fee, as a percent of what you invest.","Fund assets":"Total money invested in the fund.",
+ "Yield curve (10y minus 2y)":"The 10-year Treasury yield minus the 2-year. When it's negative (inverted), recessions have often followed.",
+ "10-year Treasury yield":"The interest rate on 10-year US government bonds. Rising yields tend to pressure stock valuations.",
+ "Fed funds rate":"The Federal Reserve's main interest rate. Cuts usually support markets; hikes usually slow them.",
+ "Inflation (CPI, year over year)":"How much consumer prices rose versus a year ago. The Fed targets about 2%.",
+ "Unemployment rate":"Share of people looking for work. A quick rise (the Sahm rule) has signaled past recessions.",
+ "VIX (expected volatility)":"The market's \"fear gauge\": how much swinging options traders expect in the S&P 500. Above 25 means nervous.",
+ "S&P 500 vs. 200-day average":"How far the overall market is above or below its 200-day average, a common long-term trend line."
+};
+const G=t=>GLOSS[t]?`<button type="button" class="term" data-g="${esc(t)}">${esc(t)}</button>`:esc(t);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const ok=x=>typeof x==="number"&&isFinite(x);
 const P=(x,d=1,sign=true)=>ok(x)?(sign&&x>0?"+":x<0?"−":"")+Math.abs(x*100).toFixed(d)+"%":"–";
@@ -346,7 +479,7 @@ let prof={hz:"mid",gl:"balanced"};
 try{const p=JSON.parse(localStorage.getItem("ts-prof")||"null");if(p&&HZ[p.hz]&&GL[p.gl])prof=p}catch(e){}
 function weights(){const b=HZ[prof.hz],g=GL[prof.gl],w={};for(const k in b)w[k]=b[k]*(g.m[k]??1)+(g.add[k]||0);const t=Object.values(w).reduce((a,c)=>a+c,0);for(const k in w)w[k]/=t;return w}
 function pscore(c,w){let s=0,t=0;for(const k in w){if(w[k]>0&&ok(c[k])){s+=c[k]*w[k];t+=w[k]}}return t?s/t:null}
-const rateOf=s=>!ok(s)?"Not rated":s>=65?"Favorable":s<45?"Unfavorable":"Neutral";
+const rateOf=s=>!ok(s)?"Not rated":Math.round(s)>=65?"Favorable":Math.round(s)<45?"Unfavorable":"Neutral";
 const get=u=>fetch(u,{cache:"no-cache"}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});
 const loadT=t=>get("data/t/"+encodeURIComponent(t)+".json");
 let IDX=null,MAC=null,cur=null,years=5,cmpA=null,cmpB=null,view="score";
@@ -370,6 +503,7 @@ function findT(raw){
 function route(h){
  h=decodeURIComponent(h||"");const l=h.toLowerCase();
  if(l==="market"||l==="about"){setView(l);window.scrollTo(0,0);return Promise.resolve()}
+ if(l==="portfolio"){setView("portfolio");renderPF();window.scrollTo(0,0);return Promise.resolve()}
  if(l==="compare"){setView("compare");prefill();return Promise.resolve()}
  if(/-vs-/i.test(h)){const [a,b]=h.toUpperCase().split("-VS-");setView("compare");return runCompare(a,b)}
  setView("score");
@@ -386,7 +520,7 @@ function renderProf(){
  $("wl").textContent="Weights: "+Object.keys(SHORT).filter(k=>w[k]>0.005).map(k=>SHORT[k]+" "+Math.round(w[k]*100)+"%").join(" · ");
 }
 $("pbtn").addEventListener("click",()=>{const p=$("panel"),open=p.hidden;p.hidden=!open;$("pbtn").setAttribute("aria-expanded",open?"true":"false");$("pbtn").textContent=open?"Done":"Change"});
-for(const [id,key] of [["hz","hz"],["gl","gl"]])document.querySelectorAll("#"+id+" button").forEach(b=>b.addEventListener("click",()=>{prof[key]=b.dataset.v;try{localStorage.setItem("ts-prof",JSON.stringify(prof))}catch(e){}renderProf();if(IDX)renderLB();if(cur)show(cur);if(cmpA&&cmpB)renderCompare()}));
+for(const [id,key] of [["hz","hz"],["gl","gl"]])document.querySelectorAll("#"+id+" button").forEach(b=>b.addEventListener("click",()=>{prof[key]=b.dataset.v;try{localStorage.setItem("ts-prof",JSON.stringify(prof))}catch(e){}renderProf();if(IDX){renderLB();renderPF()}if(cur)show(cur);if(cmpA&&cmpB)renderCompare()}));
 renderProf();
 
 /* ---------- score page ---------- */
@@ -422,21 +556,22 @@ function show(d){
  const fn=fitNotes(d);
  $("fit").hidden=!fn.length;
  $("fit").innerHTML=fn.length?`<b>For ${esc(HZT[prof.hz])}, ${esc(GLT[prof.gl])}</b><ul>${fn.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:"";
- $("cp").innerHTML=Object.keys(COMP).filter(k=>w[k]>0.005).map(k=>{const v=d.components[k];return `<div class="cr"><span>${esc(COMP[k])} <span class="w">${Math.round(w[k]*100)}%</span></span><div class="bar"><i style="width:${ok(v)?v.toFixed(1):0}%"></i></div><span class="v">${ok(v)?Math.round(v):"–"}</span></div>`}).join("");
+ $("cp").innerHTML=Object.keys(COMP).filter(k=>w[k]>0.005).map(k=>{const v=d.components[k];return `<div class="cr"><span>${G(COMP[k])} <span class="w">${Math.round(w[k]*100)}%</span></span><div class="bar"><i style="width:${ok(v)?v.toFixed(1):0}%"></i></div><span class="v">${ok(v)?Math.round(v):"–"}</span></div>`}).join("");
  $("rk").textContent=`#${L.length?rk:d.rank} of ${L.length||d.of} for your settings. The line on each bar marks 50, the middle of peers.`;
  $("ph").textContent=`${d.t} ${px(d.metrics.price)} · ${P(d.metrics.r1y)} in 1 year · ${fd(d.metrics.date)}`;
  const li=a=>a.map(x=>`<li>${esc(x.text)}<small>${esc(COMP[x.comp]||"")}</small></li>`).join("");
  $("up").innerHTML=li(d.drivers.filter(x=>x.good).slice(0,3))||`<li>Nothing stands out above peers.</li>`;
  $("dn").innerHTML=li(d.drivers.filter(x=>!x.good).slice(0,3))||`<li>Nothing stands out below peers.</li>`;
  const m=d.metrics,f=d.fundamentals;
- const tbl=(h,rows)=>`<div class="scroll"><table><thead><tr><th>${esc(h)}</th><th class="r"></th></tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(r[0])}</td><td class="r">${esc(r[1])}</td></tr>`).join("")}</tbody></table></div>`;
+ const tbl=(h,rows)=>`<div class="scroll"><table><thead><tr><th>${esc(h)}</th><th class="r"></th></tr></thead><tbody>${rows.map(r=>`<tr><td>${G(r[0])}</td><td class="r">${esc(r[1])}</td></tr>`).join("")}</tbody></table></div>`;
  $("mh").textContent="All the numbers for "+d.t;
  const fund=d.type==="ETF"?[["Expense ratio",ok(f.expenseRatio)?(f.expenseRatio*100).toFixed(2)+"%":"–"],["Dividend yield",ok(f.dividendYield)?(f.dividendYield*100).toFixed(2)+"%":"–"],["Fund assets",money(f.totalAssets)],["Category",d.sector||"–"]]
-  :[["Forward P/E",N(f.forwardPE,1)],["Price-to-book",N(f.priceToBook,1)],["Profit margin",P(f.profitMargins,1,false)],["Return on equity",P(f.returnOnEquity,1,false)],["Revenue growth",P(f.revenueGrowth)],["Earnings growth",P(f.earningsGrowth)],["Debt-to-equity",ok(f.debtToEquity)?(f.debtToEquity/100).toFixed(2)+"x":"–"],["Dividend yield",ok(f.dividendYield)?(f.dividendYield*100).toFixed(2)+"%":"–"],["Market cap",money(f.marketCap)]];
+  :[["Forward P/E",N(f.forwardPE,1)],["Price-to-book",N(f.priceToBook,1)],["Profit margin",P(f.profitMargins,1,false)],["Return on equity",P(f.returnOnEquity,1,false)],["Revenue growth",P(f.revenueGrowth)],["Earnings growth",P(f.earningsGrowth)],["Debt-to-equity",ok(f.debtToEquity)?(f.debtToEquity/100).toFixed(2)+"x":"–"],["Estimate revisions, 90 days",P(f.epsRev,0)],["Dividend yield",ok(f.dividendYield)?(f.dividendYield*100).toFixed(2)+"%":"–"],["Market cap",money(f.marketCap)]];
  $("kn").innerHTML=tbl("Returns",[["1 month",P(m.r1m)],["3 months",P(m.r3m)],["1 year",P(m.r1y)],["3 years, per year",P(m.cagr3)],["5 years, per year",P(m.cagr5)],["10 years, per year",P(m.cagr10)]])
   +tbl("Risk",[["Volatility, per year",P(m.vol,0,false)],["Worst drop, 5 years",P(m.maxdd,0)],["Worst 12 months",P(m.worst12,0)],["Below 52-week high",P(m.fromHigh)],["Sharpe ratio, 3 years",N(m.sharpe)],["Beta vs. S&P 500",N(m.beta)]])
   +tbl(d.type==="ETF"?"Fund":"Business",fund);
  $("toCmp").textContent="Compare "+d.t+" with another ticker →";
+ renderAlts(d,w,ps);
  document.title=d.t+" "+(ok(ps)?Math.round(ps):"")+"/100 · TickerScope";
  $("msg").textContent="";
  draw();histText();drawHist();
@@ -446,7 +581,7 @@ function lookup(raw){
  if(!t||!IDX)return Promise.resolve();
  if(!hit){
   const q=String(raw).trim().toUpperCase(),near=IDX.tickers.filter(x=>x.t.startsWith(t.slice(0,2))||(x.n||"").toUpperCase().includes(q)).slice(0,6);
-  const msg=$("msg");msg.innerHTML="";const b=document.createElement("b");b.textContent=t;msg.append(b," isn't covered. TickerScope scores the S&P 500 and about 50 popular ETFs.");
+  const msg=$("msg");msg.innerHTML="";const b=document.createElement("b");b.textContent=t;msg.append(b," isn't covered. TickerScope scores about 1,500 US stocks (S&P 1500 and Nasdaq-100) and 50+ popular ETFs.");
   if(near.length){msg.append(" Did you mean: ");near.forEach(x=>{const c=document.createElement("button");c.type="button";c.className="chip";c.textContent=x.t;c.onclick=()=>lookup(x.t);msg.append(c," ")})}
   return Promise.resolve()}
  $("msg").textContent="Loading "+hit.t+"…";
@@ -497,6 +632,40 @@ function histText(){
  else if(pr.length>=2){const a=pr[0],b=pr[pr.length-1],ch=b[1]-a[1];txt=`Price-based score ${Math.abs(ch)<1?"held steady":(ch>0?"rose ":"fell ")+Math.round(Math.abs(ch))+" points"} over the last ${pr.length} months.`}
  else txt="History builds as the data updates each weekday.";
  $("hh").textContent=cur.t+" score over time";$("hc").textContent=txt;
+ const wc=whyChanged(cur,weights());
+ $("why").innerHTML=wc?(wc.items.length?wc.items.map(x=>`<li>${esc(x.t)}${x.r?`<small>${esc(x.r)}</small>`:""}</li>`).join(""):`<li>No part of the score moved more than 4 points since ${esc(fd(wc.ref))}.</li>`):"";
+ if(wc)$("hc").textContent=`${Math.abs(wc.s1-wc.s0)<1?"Steady":wc.s1>wc.s0?"Up "+Math.round(wc.s1-wc.s0)+" points":"Down "+Math.round(wc.s0-wc.s1)+" points"} since ${fd(wc.ref)}. Here's why:`;
+ else if(lv.length<2)$("hc").textContent=txt+" Explanations of score changes appear once a few days of daily scores are recorded.";
+}
+function whyChanged(d,w){
+ const lv=(d.hist&&d.hist.live)||[];if(lv.length<2)return null;
+ const now=lv[lv.length-1],t1=+new Date(now[0]+"T12:00");
+ const older=lv.filter(e=>+new Date(e[0]+"T12:00")<=t1-6*864e5),ref=older.length?older[older.length-1]:lv[0];
+ const c1=now[1],c0=ref[1],k1=now[2]||{},k0=ref[2]||{},items=[];
+ for(const k of Object.keys(COMP)){if(!(w[k]>0.005)||!ok(c1[k])||!ok(c0[k]))continue;const dc=c1[k]-c0[k];if(Math.abs(dc)<4)continue;
+  let r="";
+  if(k==="trend"){if(k1.g!==undefined&&k0.g!==undefined&&k1.g!==k0.g)r=k1.g?"The 50-day average crossed above the 200-day.":"The 50-day average crossed below the 200-day.";else if(ok(k1.a200)&&ok(k0.a200)&&Math.sign(k1.a200)!==Math.sign(k0.a200))r=k1.a200>0?"Price moved back above its 200-day average.":"Price fell below its 200-day average.";else if(ok(k1.a200)&&ok(k0.a200)&&Math.abs(k1.a200-k0.a200)>=.02)r=`Now ${P(k1.a200,0)} vs. its 200-day average, from ${P(k0.a200,0)}.`}
+  if(k==="risk"&&ok(k1.vol)&&ok(k0.vol)&&Math.abs(k1.vol-k0.vol)>=.01)r=`Volatility ${k1.vol>k0.vol?"rose":"fell"} from ${P(k0.vol,0,false)} to ${P(k1.vol,0,false)} a year.`;
+  if(k==="fundamentals"&&ok(k1.fpe)&&ok(k0.fpe)&&Math.abs(k1.fpe/k0.fpe-1)>=.05)r=`Forward P/E moved from ${k0.fpe.toFixed(1)} to ${k1.fpe.toFixed(1)}.`;
+  if(k==="macro"&&k1.rg&&k0.rg&&k1.rg!==k0.rg)r=`The market backdrop changed from ${k0.rg} to ${k1.rg}.`;
+  if(k==="returns")r="Longer-term returns shift as old months drop out of the window and new ones are added.";
+  if(k==="income")r="Its dividend yield changed relative to other tickers.";
+  items.push({t:`${COMP[k]} ${dc>0?"up":"down"} ${Math.round(Math.abs(dc))} (now ${Math.round(c1[k])})`,r,imp:Math.abs(dc*w[k])});
+ }
+ items.sort((a,b)=>b.imp-a.imp);
+ return {s0:pscore(c0,w),s1:pscore(c1,w),ref:ref[0],items:items.slice(0,3)};
+}
+/* ---------- alternatives ---------- */
+function alternatives(t,w,n=3){
+ const me=IDX&&IDX.tickers.find(x=>x.t===t);if(!me||!me.s)return {me,list:[]};
+ const my=pscore(me.c||{},w);
+ return {me,list:IDX.tickers.filter(x=>x.t!==t&&x.k===me.k&&x.s===me.s).map(x=>({...x,p:pscore(x.c||{},w)})).filter(x=>ok(x.p)&&x.p>=my+5).sort((a,b)=>b.p-a.p).slice(0,n)};
+}
+function renderAlts(d,w,ps){
+ const {me,list}=alternatives(d.t,w),grp=(me&&me.s)||"its group";
+ $("alth").textContent=list.length?`Similar options that score higher for you`:`${d.t} leads its group for you`;
+ $("altn").textContent=list.length?`Other ${d.type==="ETF"?grp.toLowerCase():"companies in "+grp} scoring at least 5 points higher for your settings.`:`No other ${d.type==="ETF"?grp.toLowerCase():"company in "+grp} scores 5 or more points higher for your settings.`;
+ $("alts").innerHTML=list.length?`<thead><tr><th>Ticker</th><th>Name</th><th class="r">Score</th><th></th></tr></thead><tbody>${list.map(x=>`<tr><td><a href="#${esc(x.t)}">${esc(x.t)}</a></td><td>${esc(x.n)}</td><td class="r ${rateOf(x.p)}"><b>${Math.round(x.p)}</b></td><td class="r act"><a href="#${esc(d.t)}-vs-${esc(x.t)}">Compare →</a></td></tr>`).join("")}</tbody>`:"";
 }
 function drawHist(){
  if(!cur)return;const W=hs.clientWidth,H=hs.clientHeight;if(!W||!H)return;
@@ -506,7 +675,7 @@ function drawHist(){
  const m={l:34,r:44,t:10,b:28},X=t=>m.l+(t-t0)/(t1-t0)*(W-m.l-m.r),Y=v=>m.t+(100-v)/100*(H-m.t-m.b);
  let s=`<rect x="${m.l}" y="${Y(100)}" width="${W-m.l-m.r}" height="${Y(65)-Y(100)}" fill="var(--green)" opacity=".08"/><rect x="${m.l}" y="${Y(45)}" width="${W-m.l-m.r}" height="${Y(0)-Y(45)}" fill="var(--red)" opacity=".07"/>`;
  [0,45,65,100].forEach(v=>s+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--rule)"/><text x="${m.l-6}" y="${Y(v)+5}" text-anchor="end" class="ax">${v}</text>`);
- const lab=t=>new Date(t).toLocaleDateString("en-US",{month:"short",year:"2-digit"});
+ const lab=t=>new Date(t).toLocaleDateString("en-US",{month:"short",year:"numeric"});
  s+=`<text x="${m.l}" y="${H-6}" class="ax">${lab(t0)}</text><text x="${W-m.r}" y="${H-6}" text-anchor="end" class="ax">${lab(t1)}</text>`;
  const path=a=>a.map((p,i)=>(i?"L":"M")+X(p[0]).toFixed(1)+" "+Y(p[1]).toFixed(1)).join("");
  if(pr.length)s+=`<path d="${path(pr)}" fill="none" stroke="var(--grey)" stroke-width="2" stroke-dasharray="5 4"/>`;
@@ -542,7 +711,7 @@ function renderCompare(){
  if(a.type==="ETF"||b.type==="ETF")rows.push(["Expense ratio",fa.expenseRatio,fb.expenseRatio,-1,v=>(v*100).toFixed(2)+"%"]);
  if(a.type==="Stock"||b.type==="Stock")rows.push(["Forward P/E",fa.forwardPE>0?fa.forwardPE:null,fb.forwardPE>0?fb.forwardPE:null,-1,v=>v.toFixed(1)]);
  const cell=(v,o,dir,f)=>`<td class="r${dir&&ok(v)&&ok(o)&&Math.abs(v-o)>1e-9&&(dir>0?v>o:v<o)?" b":""}">${ok(v)?esc(f(v)):"–"}</td>`;
- $("ctab").innerHTML=`<thead><tr><th></th><th class="r">${esc(a.t)}</th><th class="r">${esc(b.t)}</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(r[0])}</td>${cell(r[1],r[2],r[3],r[4])}${cell(r[2],r[1],r[3],r[4])}</tr>`).join("")}</tbody>`;
+ $("ctab").innerHTML=`<thead><tr><th></th><th class="r">${esc(a.t)}</th><th class="r">${esc(b.t)}</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${G(r[0])}</td>${cell(r[1],r[2],r[3],r[4])}${cell(r[2],r[1],r[3],r[4])}</tr>`).join("")}</tbody>`;
  $("ckey").innerHTML=`<span><i style="background:var(--ink)"></i>${esc(a.t)}</span><span><i style="background:var(--red)"></i>${esc(b.t)}</span>`;
  drawCmp();
 }
@@ -572,7 +741,7 @@ function renderMacro(){
  const good=MAC.indicators.filter(i=>i.signal>.25).length,bad=MAC.indicators.filter(i=>i.signal<-.25).length;
  $("mlead").textContent=`${good} of ${MAC.indicators.length} indicators look supportive and ${bad} look like headwinds. This backdrop feeds the Macro fit part of every score.`;
  const rows=MAC.indicators.map(i=>{const s=i.signal,w=Math.abs(s)*50;const v=ok(i.value)?(i.unit==="%"?i.value.toFixed(2)+"%":i.unit==="pts"?(i.value>0?"+":"")+i.value.toFixed(2):i.value.toFixed(1)):"–";
-  return `<div class="mrow"><div><b>${esc(i.name)}</b><small>${esc(i.text)}</small></div><div class="v">${esc(v)}</div><div class="sig" title="Signal ${s.toFixed(2)}"><i style="left:${s>=0?50:50-w}%;width:${w}%;background:${s>=0?"var(--green)":"var(--red)"}"></i></div></div>`});
+  return `<div class="mrow"><div><b>${G(i.name)}</b><small>${esc(i.text)}</small></div><div class="v">${esc(v)}</div><div class="sig" title="Signal ${s.toFixed(2)}"><i style="left:${s>=0?50:50-w}%;width:${w}%;background:${s>=0?"var(--green)":"var(--red)"}"></i></div></div>`});
  const h=Math.ceil(rows.length/2);
  $("mac").innerHTML=`<div>${rows.slice(0,h).join("")}</div><div>${rows.slice(h).join("")}</div>`;
 }
@@ -589,7 +758,93 @@ function renderLB(){
  $("top").innerHTML=L.slice(0,10).map(row).join("");$("bot").innerHTML=L.slice(-10).reverse().map(row).join("");
 }
 
+/* ---------- portfolio ---------- */
+const PF_EX=[["VOO",6000],["QQQ",2000],["VXUS",1500],["SCHD",1000],["NVDA",800],["AAPL",700]];
+let pf=null;
+try{const v=JSON.parse(localStorage.getItem("ts-pf")||"null");if(Array.isArray(v))pf=v.filter(r=>Array.isArray(r)).map(r=>[String(r[0]||"").slice(0,12),+r[1]||0])}catch(e){}
+let pfExample=!pf;
+if(!pf)pf=PF_EX.map(r=>r.slice());
+const savePF=()=>{try{localStorage.setItem("ts-pf",JSON.stringify(pf))}catch(e){}};
+function pfTable(){
+ $("pfrows").innerHTML=pf.map((r,i)=>`<tr><td><input id="pft${i}" data-i="${i}" data-k="0" list="tl" value="${esc(r[0])}" aria-label="Ticker ${i+1}" spellcheck="false" style="text-transform:uppercase;font-weight:700;min-width:6em"></td><td class="r"><input id="pfa${i}" data-i="${i}" data-k="1" type="number" min="0" step="any" inputmode="decimal" value="${r[1]||""}" aria-label="Amount ${i+1}" style="text-align:right;min-width:7em"></td><td><button type="button" class="x" data-del="${i}" aria-label="Remove holding ${i+1}">✕</button></td></tr>`).join("");
+}
+$("pfrows").addEventListener("input",e=>{const el=e.target,i=+el.dataset.i;if(!pf[i])return;pf[i][+el.dataset.k]=el.dataset.k==="0"?el.value.toUpperCase().trim():(+el.value||0);pfExample=false;savePF();renderPF(false)});
+$("pfrows").addEventListener("click",e=>{const b=e.target.closest("[data-del]");if(!b)return;pf.splice(+b.dataset.del,1);savePF();renderPF()});
+$("pfadd").addEventListener("click",()=>{pf.push(["",0]);savePF();renderPF();$("pft"+(pf.length-1)).focus()});
+$("pfex").addEventListener("click",()=>{pf=PF_EX.map(r=>r.slice());pfExample=true;savePF();renderPF()});
+$("pfclr").addEventListener("click",()=>{pf=[["",0]];pfExample=false;savePF();renderPF();$("pft0").focus()});
+function renderPF(rebuild=true){
+ if(!IDX)return;
+ if(rebuild)pfTable();
+ $("pfnote").textContent=(pfExample?"Showing an example portfolio. Replace it with yours. ":"")+"Saved in this browser only. Nothing is sent anywhere.";
+ const w=weights(),rows=pf.filter(r=>r[0]&&r[1]>0).map(r=>({t:r[0],a:r[1],hit:findT(r[0])[1]}));
+ const miss=rows.filter(r=>!r.hit).map(r=>r.t),cov=[];
+ rows.filter(r=>r.hit).forEach(r=>{const ex=cov.find(x=>x.hit.t===r.hit.t);ex?ex.a+=r.a:cov.push({...r})});
+ const tot=cov.reduce((a,r)=>a+r.a,0);
+ if(!tot){$("pfsc").innerHTML="–<small>/100</small>";$("pfrt").textContent="";$("pfn").textContent="";$("pfsum").textContent="Add at least one covered ticker and an amount.";$("pfw").innerHTML=miss.length?`<li class="w">${esc(miss.join(", "))} ${miss.length>1?"aren't":"isn't"} covered.</li>`:"";$("pfh2").innerHTML="";$("pfx").innerHTML="";return}
+ cov.forEach(r=>{r.wt=r.a/tot;r.p=pscore(r.hit.c||{},w)});
+ const sc=cov.filter(r=>ok(r.p)),sw=sc.reduce((a,r)=>a+r.wt,0),score=sw?sc.reduce((a,r)=>a+r.p*r.wt,0)/sw:null;
+ const avg=f=>{const v=cov.filter(r=>ok(f(r.hit)));const s=v.reduce((a,r)=>a+r.wt,0);return s?v.reduce((a,r)=>a+f(r.hit)*r.wt,0)/s:null};
+ const vol=avg(h=>h.v),beta=avg(h=>h.b),yld=cov.reduce((a,r)=>a+(ok(r.hit.y)?r.hit.y:0)*r.wt,0);
+ const etfs=cov.filter(r=>r.hit.k==="ETF"&&ok(r.hit.e)),ew=etfs.reduce((a,r)=>a+r.wt,0),er=ew?etfs.reduce((a,r)=>a+r.hit.e*r.wt,0)/ew:null;
+ const rt=rateOf(score);
+ $("pfh").textContent=ok(score)?`Your portfolio scores ${Math.round(score)} for you`:"Score your portfolio";
+ $("pfn").textContent=`${cov.length} holding${cov.length>1?"s":""} · ${money(tot)}`;
+ $("pfsc").innerHTML=(ok(score)?Math.round(score):"–")+"<small>/100</small>";
+ const r=$("pfrt");r.textContent=rt+" for you";r.className="rate "+rt;
+ $("pfsum").textContent=`Value-weighted average of each holding's score for ${HZT[prof.hz]}, ${GLT[prof.gl]}.`+(ok(beta)?` Moves about ${beta.toFixed(2)}× the market.`:"");
+ const W=[],G=[];
+ if(miss.length)W.push(`${miss.join(", ")} ${miss.length>1?"aren't":"isn't"} covered, so ${miss.length>1?"they're":"it's"} left out.`);
+ const big=cov.filter(x=>x.wt>.25&&!(x.hit.k==="ETF"&&/total|International|Bond/.test(x.hit.s||""))).sort((a,b)=>b.wt-a.wt);
+ big.forEach(x=>W.push(`${x.hit.t} is ${P(x.wt,0,false)} of your portfolio. One position that large drives most of your results.`));
+ const ex={};cov.forEach(x=>{const g=x.hit.s||"Other";ex[g]=(ex[g]||0)+x.wt});
+ Object.entries(ex).filter(([g,v])=>v>.4&&!/total|International|Bond/.test(g)).forEach(([g,v])=>W.push(`${P(v,0,false)} sits in ${g}. A slump there would hit you hard.`));
+ const weak=cov.filter(x=>ok(x.p)&&x.p<45).sort((a,b)=>a.p-b.p);
+ if(weak.length)W.push(`${weak.map(x=>x.hit.t).join(", ")} rate${weak.length>1?"":"s"} Unfavorable for your settings.`);
+ if(prof.gl==="income")(yld<.02?W:G).push(`Portfolio dividend yield is about ${(yld*100).toFixed(2)}%${yld<.02?", low for an income goal":""}.`);
+ if(ok(vol)&&(prof.gl==="preserve"||prof.hz==="short")&&vol>.18)W.push(`Average holding volatility is ${P(vol,0,false)} a year, high for ${prof.gl==="preserve"?"preserving capital":"a short horizon"}. (Diversification makes the real figure somewhat lower.)`);
+ if(!cov.some(x=>x.hit.k==="ETF")&&cov.length<10)W.push(`Only ${cov.length} individual stock${cov.length>1?"s":""} and no funds. That's little diversification.`);
+ if(ok(er))(er<=.002?G:er>.005?W:G).push(`Your funds cost ${(er*100).toFixed(2)}% a year on average${er<=.002?", nicely low":er>.005?", which adds up over time":""}.`);
+ if(!W.length)G.push("No big concentration or fit problems for your settings.");
+ $("pfw").innerHTML=W.map(t=>`<li class="w">${esc(t)}</li>`).join("")+G.map(t=>`<li class="g">${esc(t)}</li>`).join("");
+ const sorted=cov.slice().sort((a,b)=>(a.p??999)-(b.p??999));
+ $("pfh2").innerHTML=`<thead><tr><th>Holding</th><th class="r">Weight</th><th class="r">Score</th><th>Better option</th></tr></thead><tbody>${sorted.map(x=>{const al=ok(x.p)&&x.p<55?alternatives(x.hit.t,w,1).list[0]:null;return `<tr><td><a href="#${esc(x.hit.t)}"><b>${esc(x.hit.t)}</b></a></td><td class="r">${P(x.wt,0,false)}</td><td class="r ${rateOf(x.p)}"><b>${ok(x.p)?Math.round(x.p):"–"}</b></td><td>${al?`<a href="#${esc(x.hit.t)}-vs-${esc(al.t)}">${esc(al.t)} (${Math.round(al.p)}) →</a>`:'<span class="note" style="display:inline">—</span>'}</td></tr>`}).join("")}</tbody>`;
+ const exs=Object.entries(ex).sort((a,b)=>b[1]-a[1]);
+ $("pfx").innerHTML=exs.map(([g,v])=>`<div class="er"><span>${esc(g)}</span><div class="bar"><i style="width:${(v/exs[0][1]*100).toFixed(1)}%"></i></div><span class="v">${P(v,0,false)}</span></div>`).join("");
+}
+
+/* ---------- glossary popover ---------- */
+const gpop=$("gpop");let gFor=null;
+function gClose(){gpop.hidden=true;if(gFor)gFor.setAttribute("aria-expanded","false");gFor=null}
+document.addEventListener("click",e=>{
+ const b=e.target.closest(".term");
+ if(!b){if(!e.target.closest("#gpop"))gClose();return}
+ e.preventDefault();e.stopPropagation();
+ if(gFor===b){gClose();return}
+ gClose();const t=b.dataset.g;gpop.innerHTML=`<b>${esc(t)}</b>${esc(GLOSS[t]||"")}`;gpop.hidden=false;gFor=b;b.setAttribute("aria-expanded","true");
+ const r=b.getBoundingClientRect(),pw=gpop.offsetWidth;
+ gpop.style.left=Math.max(16,Math.min(window.scrollX+r.left,window.scrollX+document.documentElement.clientWidth-pw-16))+"px";
+ gpop.style.top=(window.scrollY+r.bottom+8)+"px";
+},true);
+document.addEventListener("keydown",e=>{if(e.key==="Escape")gClose()});
+window.addEventListener("hashchange",gClose);
+$("gls").innerHTML=Object.entries(GLOSS).map(([k,v])=>`<div><b>${esc(k)}</b>${esc(v)}</div>`).join("");
+
+/* ---------- live track record ---------- */
+let TR=null,trH="since";
+function renderTrack(){
+ if(!TR)return;
+ const H={since:"since the snapshot",["1m"]:"1 month later",["3m"]:"3 months later",["6m"]:"6 months later"};
+ $("trh").textContent=TR.months>0?`Favorable picks beat Unfavorable in ${TR.wins} of ${TR.months} month${TR.months>1?"s":""} so far`:`Live tracking started ${fd(TR.started)}`;
+ document.querySelectorAll("#trseg button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.h===trH?"true":"false"));
+ const cell=g=>g&&ok(g.avg)?`<td class="r"><b class="${g.avg>=0?"":"Unfavorable"}">${P(g.avg)}</b><small>${g.n} tickers${ok(g.beat)?" · "+Math.round(g.beat*100)+"% beat SPY":""}</small></td>`:`<td class="r note">–</td>`;
+ const rows=TR.snapshots.map(r=>{const g=r[trH];return `<tr><td>${esc(fd(r.date))}</td>${g?cell(g.Favorable)+cell(g.Neutral)+cell(g.Unfavorable)+`<td class="r">${ok(g.SPY)?P(g.SPY):"–"}</td>`:`<td class="note" colspan="4">Too soon to measure ${esc(H[trH])}.</td>`}</tr>`}).join("");
+ $("trt").innerHTML=`<thead><tr><th>Snapshot</th><th class="r Favorable">Favorable</th><th class="r">Neutral</th><th class="r Unfavorable">Unfavorable</th><th class="r">S&amp;P 500 (SPY)</th></tr></thead><tbody>${rows}</tbody>`;
+}
+document.querySelectorAll("#trseg button").forEach(b=>b.addEventListener("click",()=>{trH=b.dataset.h;renderTrack()}));
+
 /* ---------- boot ---------- */
+get("data/track.json").then(t=>{TR=t;renderTrack()}).catch(()=>{$("trh").textContent="Live track record";});
 Promise.all([get("data/index.json"),get("data/macro.json").catch(()=>null),get("data/backtest.json").catch(()=>null)]).then(([idx,mac,bt])=>{
  IDX=idx;MAC=mac;
  $("upd").textContent="Updated "+idx.updated;

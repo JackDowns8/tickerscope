@@ -21,6 +21,7 @@ import datetime as dt
 import io
 import json
 import math
+import re
 import time
 from pathlib import Path
 
@@ -29,7 +30,12 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
 UA = {"User-Agent": "Mozilla/5.0 (TickerScope data builder; github.com)"}
-WIKI_SP500 = "https://en.wikipedia.org/wiki/List_of_S%26P_500_companies"
+INDEX_PAGES = [  # stock universe: S&P 1500 plus the Nasdaq-100
+    ("S&P 500", "https://en.wikipedia.org/wiki/List_of_S%26P_500_companies"),
+    ("S&P 400", "https://en.wikipedia.org/wiki/List_of_S%26P_400_companies"),
+    ("S&P 600", "https://en.wikipedia.org/wiki/List_of_S%26P_600_companies"),
+    ("Nasdaq-100", "https://en.wikipedia.org/wiki/Nasdaq-100"),
+]
 
 WEIGHTS = {"trend": 0.25, "returns": 0.20, "risk": 0.20, "fundamentals": 0.20, "macro": 0.15}
 COMPONENT_NAMES = {
@@ -66,6 +72,22 @@ ETFS = {
     "SLV": "iShares Silver Trust", "DBC": "Invesco DB Commodity Index Tracking Fund",
 }
 
+ETF_GROUP = {}
+for _g, _ts in {
+    "US total & large-cap stock ETFs": "SPY VOO IVV VTI DIA RSP",
+    "US growth & tech-heavy ETFs": "QQQ QQQM VUG XLK SMH SOXX ARKK MTUM",
+    "US value & dividend ETFs": "VTV SCHD VIG VYM",
+    "US quality & low-volatility ETFs": "QUAL USMV",
+    "US small & mid-cap ETFs": "IWM AVUV VB VO",
+    "International stock ETFs": "VXUS VEA VWO EFA EEM",
+    "Sector ETFs": "XLF XLV XLE XLY XLP XLI XLU XLB XLC",
+    "Real estate ETFs": "XLRE VNQ SCHH",
+    "Bond ETFs": "BND AGG TLT IEF SHY TIP LQD HYG",
+    "Commodity ETFs": "GLD SLV DBC",
+}.items():
+    for _t in _ts.split():
+        ETF_GROUP[_t] = _g
+
 FALLBACK_STOCKS = {
     "AAPL": ("Apple", "Information Technology"), "MSFT": ("Microsoft", "Information Technology"),
     "NVDA": ("Nvidia", "Information Technology"), "AMZN": ("Amazon", "Consumer Discretionary"),
@@ -80,6 +102,7 @@ FALLBACK_STOCKS = {
     "NEE": ("NextEra Energy", "Utilities"), "PLD": ("Prologis", "Real Estate"), "LIN": ("Linde", "Materials"),
 }
 
+FUND_VERSION = 2  # bump to force a full re-fetch of fundamentals when new fields are added
 FRED_SERIES = ["DGS10", "DGS2", "T10Y2Y", "FEDFUNDS", "CPIAUCSL", "UNRATE"]
 
 FKEYS = ["quoteType", "longName", "shortName", "sector", "category", "forwardPE", "trailingPE",
@@ -131,18 +154,45 @@ def pct(x, d=1):
 
 # ---------------------------------------------------------------- data sources
 
+def wiki_constituents(url):
+    """Pull the largest ticker table from a Wikipedia index page: {ticker: (name, sector)}."""
+    import requests
+    html = requests.get(url, headers=UA, timeout=30).text
+    best = {}
+    for table in pd.read_html(io.StringIO(html)):
+        cols = {}
+        for c in table.columns:
+            label = (c[-1] if isinstance(c, tuple) else c)
+            cols[str(label).strip().lower()] = c
+        sym = next((cols[k] for k in cols if k in ("symbol", "ticker", "ticker symbol")), None)
+        if sym is None or len(table) < 80:
+            continue
+        nm = next((cols[k] for k in cols if k in ("security", "company", "company name", "name")), None)
+        sec = next((cols[k] for k in cols if k in ("gics sector", "sector", "gics economic sector")), None)
+        found = {}
+        for _, r in table.iterrows():
+            t = str(r[sym]).strip().upper().replace(".", "-")
+            if re.fullmatch(r"[A-Z][A-Z0-9\-]{0,6}", t):
+                found[t] = (str(r[nm]) if nm is not None else t, str(r[sec]) if sec is not None else None)
+        if len(found) > len(best):
+            best = found
+    return best
+
+
 def get_universe(extra_file: Path):
     stocks = {}
-    try:
-        import requests
-        html = requests.get(WIKI_SP500, headers=UA, timeout=30).text
-        table = pd.read_html(io.StringIO(html))[0]
-        for _, r in table.iterrows():
-            stocks[str(r["Symbol"]).replace(".", "-").strip()] = (str(r["Security"]), str(r["GICS Sector"]))
-        print(f"S&P 500 list: {len(stocks)} companies")
-    except Exception as e:  # noqa: BLE001
-        print("S&P 500 list unavailable, using fallback list:", e)
-        stocks = dict(FALLBACK_STOCKS)
+    for label, url in INDEX_PAGES:
+        try:
+            got = wiki_constituents(url)
+            for t, (n, sec) in got.items():
+                if t not in stocks or (not stocks[t][1] and sec):
+                    stocks[t] = (n, sec)
+            print(f"{label}: {len(got)} companies")
+        except Exception as e:  # noqa: BLE001
+            print(f"{label} list unavailable: {e}")
+    if len(stocks) < 400:
+        print("Index lists unavailable, using fallback list")
+        stocks.update(FALLBACK_STOCKS)
     extras = []
     if extra_file.exists():
         for line in extra_file.read_text().splitlines():
@@ -192,23 +242,51 @@ def get_fundamentals(tickers, cache_path: Path, refresh: bool, max_age_days=6):
     data = cache.get("data", {})
     updated = cache.get("updated")
     stale = (not updated) or (dt.date.today() - dt.date.fromisoformat(updated)).days > max_age_days
-    missing = [t for t in tickers if t not in data]
+    missing = [t for t in tickers if t not in data or data[t].get("_v", 1) < FUND_VERSION]
     todo = tickers if (refresh or stale) else missing
     if not todo:
         return data
     import yfinance as yf
     print(f"Fetching fundamentals for {len(todo)} tickers (slow, about 0.5s each)")
     for i, t in enumerate(todo):
-        try:
-            info = yf.Ticker(t).info or {}
-            data[t] = {k: info[k] for k in FKEYS if info.get(k) is not None}
-        except Exception as e:  # noqa: BLE001
-            print(f"  {t}: fundamentals failed ({e})")
+        for attempt in range(3):
+            try:
+                info = yf.Ticker(t).info or {}
+                data[t] = {k: info[k] for k in FKEYS if info.get(k) is not None}
+                data[t]["_v"] = FUND_VERSION
+                if info.get("quoteType") == "EQUITY":
+                    rv = eps_revision(yf.Ticker(t))
+                    if rv is not None:
+                        data[t]["epsRev"] = rv
+                break
+            except Exception as e:  # noqa: BLE001
+                if "Too Many Requests" in str(e) or "Rate" in type(e).__name__:
+                    time.sleep(30 * (attempt + 1))  # Yahoo rate limit: back off and retry
+                    continue
+                print(f"  {t}: fundamentals failed ({e})")
+                break
         if i % 50 == 49:
             print(f"  {i + 1}/{len(todo)}")
         time.sleep(0.4)
     write_json(cache_path, {"updated": dt.date.today().isoformat(), "data": data})
     return data
+
+
+def eps_revision(tk):
+    """How much analysts changed their EPS estimates for this year and next over the last 90 days (-1..1)."""
+    try:
+        tr = tk.eps_trend
+        if tr is None or tr.empty:
+            return None
+        vals = []
+        for per in ("0y", "+1y"):
+            if per in tr.index:
+                cur, old = tr.loc[per].get("current"), tr.loc[per].get("90daysAgo")
+                if ok(cur) and ok(old) and abs(old) > 0.05:
+                    vals.append((cur - old) / abs(old))
+        return float(np.clip(np.mean(vals), -1, 1)) if vals else None
+    except Exception:  # noqa: BLE001
+        return None
 
 
 # ---------------------------------------------------------------- synthetic data for offline tests
@@ -247,7 +325,8 @@ def demo_data(seed=7):
                    "profitMargins": float(rng.uniform(0.02, 0.4)), "returnOnEquity": float(rng.uniform(0.02, 0.6)),
                    "revenueGrowth": float(rng.normal(0.08, 0.08)), "earningsGrowth": float(rng.normal(0.1, 0.15)),
                    "debtToEquity": float(rng.uniform(0, 250)), "marketCap": float(rng.uniform(5e10, 3e12)),
-                   "trailingAnnualDividendYield": float(rng.choice([0, 0.005, 0.015, 0.03, 0.045]))}
+                   "trailingAnnualDividendYield": float(rng.choice([0, 0.005, 0.015, 0.03, 0.045])),
+                   "epsRev": float(rng.normal(0.01, 0.06))}
     for t, n in etfs.items():
         fund[t] = {"quoteType": "ETF", "longName": n, "netExpenseRatio": float(rng.choice([0.03, 0.05, 0.09, 0.2, 0.75])),
                    "totalAssets": float(rng.uniform(1e9, 5e11)),
@@ -406,6 +485,7 @@ DRIVER_TEXT = {
     "revenueGrowth": lambda v: f"Revenue growth of {pct(v, 0)}",
     "earningsGrowth": lambda v: f"Earnings growth of {pct(v, 0)}",
     "debtToEquity": lambda v: f"Debt-to-equity of {v / 100:.1f}x",
+    "epsRev": lambda v: f"Analysts {'raised' if v >= 0 else 'cut'} earnings estimates {abs(v) * 100:.0f}% over 90 days",
     "expense": lambda v: f"Expense ratio of {v * 100:.2f}%",
     "aum": lambda v: f"${v / 1e9:,.0f}B in assets",
 }
@@ -480,7 +560,7 @@ def score_all(M: dict, F: dict, kind: dict, sector: dict, macro: dict):
     stocks = [t for t in ids if kind[t] == "Stock"]
     etfs = [t for t in ids if kind[t] == "ETF"]
     FR = {k: {} for k in ["forwardPE", "priceToBook", "profitMargins", "returnOnEquity",
-                          "revenueGrowth", "earningsGrowth", "debtToEquity", "expense", "aum"]}
+                          "revenueGrowth", "earningsGrowth", "debtToEquity", "epsRev", "expense", "aum"]}
     by_sector = {}
     for t in stocks:
         by_sector.setdefault(sector.get(t) or "Other", []).append(t)
@@ -488,7 +568,7 @@ def score_all(M: dict, F: dict, kind: dict, sector: dict, macro: dict):
         pool = members if len(members) >= 8 else stocks
         for key, higher in [("forwardPE", False), ("priceToBook", False), ("profitMargins", True),
                             ("returnOnEquity", True), ("revenueGrowth", True), ("earningsGrowth", True),
-                            ("debtToEquity", False)]:
+                            ("debtToEquity", False), ("epsRev", True)]:
             vals = {}
             for t in pool:
                 v = F.get(t, {}).get(key)
@@ -518,8 +598,8 @@ def score_all(M: dict, F: dict, kind: dict, sector: dict, macro: dict):
         f = F.get(t, {})
         if kind[t] == "Stock":
             sub["fundamentals"] = [(k, FR[k].get(t), w, f.get(k)) for k, w in
-                                   [("forwardPE", .25), ("priceToBook", .1), ("profitMargins", .15), ("returnOnEquity", .15),
-                                    ("revenueGrowth", .15), ("earningsGrowth", .1), ("debtToEquity", .1)]]
+                                   [("forwardPE", .2), ("priceToBook", .1), ("profitMargins", .1), ("returnOnEquity", .15),
+                                    ("revenueGrowth", .1), ("earningsGrowth", .1), ("debtToEquity", .1), ("epsRev", .15)]]
         else:
             sub["fundamentals"] = [("expense", FR["expense"].get(t), .7, expense_ratio(f)),
                                    ("aum", FR["aum"].get(t), .3, f.get("totalAssets"))]
@@ -550,6 +630,7 @@ def score_all(M: dict, F: dict, kind: dict, sector: dict, macro: dict):
 def rating(s):
     if not ok(s):
         return "Not rated"
+    s = round(s)  # match the whole number shown on the site
     return "Favorable" if s >= 65 else "Unfavorable" if s < 45 else "Neutral"
 
 
@@ -586,6 +667,40 @@ def backtest(px: pd.DataFrame, spy="SPY"):
             "topBeatsBottom": hit}
 
 
+# ---------------------------------------------------------------- live track record
+
+def track_record(path: Path, M: dict, S: dict, px: pd.DataFrame, spy="SPY"):
+    """Save each month's ratings once, then measure how each rating group has done since."""
+    tr = json.loads(path.read_text()) if path.exists() else {"snapshots": []}
+    snaps = tr["snapshots"]
+    date = max(M[t]["date"] for t in M)
+    if not snaps or snaps[-1]["date"][:7] != date[:7]:
+        snaps.append({"date": date, "s": {t: round(S[t]["score"], 1) for t in M if ok(S[t]["score"])}})
+        write_json(path, tr)
+    last = px.index[-1]
+    rows = []
+    for sn in snaps:
+        d0 = pd.Timestamp(sn["date"])
+        row = {"date": sn["date"], "count": len(sn["s"])}
+        for key, months in (("since", None), ("1m", 1), ("3m", 3), ("6m", 6)):
+            d1 = last if months is None else d0 + pd.DateOffset(months=months)
+            if d1 > last or d1 <= d0:
+                continue
+            p0, p1 = px.loc[:d0].iloc[-1], px.loc[:d1].iloc[-1]
+            ret = p1 / p0 - 1
+            s_ret = ret.get(spy)
+            g = {"SPY": float(s_ret) if ok(s_ret) else None}
+            for lab in ("Favorable", "Neutral", "Unfavorable"):
+                ts = [t for t, sc in sn["s"].items() if rating(sc) == lab and t in ret.index and ok(ret[t])]
+                g[lab] = {"avg": float(ret[ts].mean()) if ts else None, "n": len(ts),
+                          "beat": float((ret[ts] > s_ret).mean()) if ts and ok(s_ret) else None}
+            row[key] = g
+        rows.append(row)
+    done = [r for r in rows if "1m" in r and ok(r["1m"]["Favorable"]["avg"]) and ok(r["1m"]["Unfavorable"]["avg"])]
+    wins = sum(r["1m"]["Favorable"]["avg"] > r["1m"]["Unfavorable"]["avg"] for r in done)
+    return {"started": snaps[0]["date"], "snapshots": rows[::-1], "months": len(done), "wins": wins}
+
+
 # ---------------------------------------------------------------- main
 
 def main():
@@ -594,6 +709,10 @@ def main():
     ap.add_argument("--demo", action="store_true", help="synthetic data, no internet")
     ap.add_argument("--refresh-fundamentals", action="store_true")
     ap.add_argument("--no-fundamentals", action="store_true")
+    ap.add_argument("--history", default=str(ROOT / "data_cache" / "live_history.json"),
+                    help="where daily scores are kept between runs (committed to the repo)")
+    ap.add_argument("--track", default=str(ROOT / "data_cache" / "track_record.json"),
+                    help="monthly rating snapshots for the live track record (committed to the repo)")
     a = ap.parse_args()
     out = Path(a.out)
 
@@ -630,7 +749,8 @@ def main():
         is_etf = t in etfs or f.get("quoteType") in ("ETF", "MUTUALFUND")
         kind[t] = "ETF" if is_etf else "Stock"
         name[t] = etfs.get(t) or (stocks.get(t, (None,))[0]) or f.get("longName") or f.get("shortName") or t
-        sector[t] = f.get("category") if is_etf else (stocks[t][1] if t in stocks else f.get("sector"))
+        sector[t] = (ETF_GROUP.get(t) or "Other ETFs") if is_etf else (
+            (stocks[t][1] if t in stocks and stocks[t][1] not in (None, "nan") else None) or f.get("sector") or "Other")
         mt = ticker_metrics(px[t], spy_w, y10_w, rf)
         if mt:
             M[t], charts[t] = mt, chart_series(px[t])
@@ -646,33 +766,44 @@ def main():
     print("Rebuilding 24 months of price-based score history")
     PH = price_history(px[[t for t in M]], rf)
     ranked = sorted(M, key=lambda t: -(S[t]["score"] or 0))
+    hist_path = Path(a.history)
+    LH = json.loads(hist_path.read_text()) if hist_path.exists() else {}
+    if not LH:  # first run after upgrading: carry over history saved inside the old ticker files
+        for old in tdir.glob("*.json"):
+            try:
+                LH[old.stem] = json.loads(old.read_text()).get("hist", {}).get("live", [])
+            except (ValueError, AttributeError):
+                pass
     for i, t in enumerate(ranked):
         f = fund.get(t, {})
-        live = []
-        old = tdir / f"{t}.json"
-        if old.exists():
-            try:
-                live = json.loads(old.read_text()).get("hist", {}).get("live", [])
-            except (ValueError, AttributeError):
-                live = []
-        entry = [M[t]["date"], {k: round(v, 1) for k, v in S[t]["components"].items() if ok(v)}]
-        live = [x for x in live if x and x[0] != entry[0]] + [entry]
-        live = sorted(live, key=lambda x: x[0])[-500:]
+        m = M[t]
+        keys = {"a200": round(m["above200"], 4), "g": m["golden"], "vol": round(m["vol"], 4),
+                "fpe": round(f["forwardPE"], 1) if kind[t] == "Stock" and ok(f.get("forwardPE")) else None,
+                "rg": macro["label"]}
+        entry = [m["date"], {k: round(v, 1) for k, v in S[t]["components"].items() if ok(v)}, keys]
+        live = [x for x in LH.get(t, []) if x and x[0] != entry[0]] + [entry]
+        live = sorted(live, key=lambda x: x[0])[-400:]
+        LH[t] = live
         write_json(tdir / f"{t}.json", {
             "t": t, "name": name[t], "type": kind[t], "sector": sector[t], "updated": now,
             "score": S[t]["score"], "rating": rating(S[t]["score"]), "rank": i + 1, "of": len(ranked),
             "components": S[t]["components"], "weights": WEIGHTS, "sub": S[t]["sub"], "drivers": S[t]["drivers"],
             "metrics": M[t], "chart": charts[t], "hist": {"price": PH.get(t, []), "live": live},
             "fundamentals": {k: f.get(k) for k in ["forwardPE", "trailingPE", "priceToBook", "profitMargins",
-                                                   "returnOnEquity", "revenueGrowth", "earningsGrowth",
+                                                   "returnOnEquity", "revenueGrowth", "earningsGrowth", "epsRev",
                                                    "debtToEquity", "marketCap", "totalAssets"]}
                             | {"expenseRatio": expense_ratio(f), "dividendYield": dividend_yield(f)},
         })
     write_json(out / "index.json", {"updated": now, "count": len(ranked), "names": COMPONENT_NAMES, "tickers": [
         {"t": t, "n": name[t], "k": kind[t], "s": sector[t], "score": round(S[t]["score"], 1) if ok(S[t]["score"]) else None,
          "r": rating(S[t]["score"]), "r1y": M[t]["r1y"],
-         "c": {k: round(v, 1) for k, v in S[t]["components"].items() if ok(v)}} for t in ranked]})
+         "c": {k: round(v, 1) for k, v in S[t]["components"].items() if ok(v)},
+         "v": round(M[t]["vol"], 4), "b": round(M[t]["beta"], 3) if ok(M[t]["beta"]) else None,
+         "dd": round(M[t]["maxdd"], 4), "y": dividend_yield(fund.get(t, {})),
+         "e": expense_ratio(fund.get(t, {})) if kind[t] == "ETF" else None} for t in ranked]})
+    write_json(hist_path, {t: LH[t] for t in LH if t in M})
     write_json(out / "macro.json", {"updated": now, **macro})
+    write_json(out / "track.json", {"updated": now, **track_record(Path(a.track), M, S, px)})
     bt = backtest(px[[t for t in M]])
     if bt:
         write_json(out / "backtest.json", {"updated": now, **bt})
